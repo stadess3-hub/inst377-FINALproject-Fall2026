@@ -7,7 +7,6 @@ const resultsMessage = document.getElementById("results-message");
 const allergyMessage = document.getElementById("allergy-message");
 
 
-// Calculate how well a breed matches the user's answers
 function calculateScore(breed) {
 
     let score = 0;
@@ -130,7 +129,7 @@ function displayBreed(breed) {
         image.style.maxWidth = "100%";
         image.style.height = "200px";
         image.style.objectFit = "cover";
-        
+
         card.appendChild(image);
     }
 
