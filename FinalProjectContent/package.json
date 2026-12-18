@@ -1,0 +1,26 @@
+{
+  "name": "catmatch",
+  "version": "1.0.0",
+  "description": "",
+  "homepage": "https://github.com/stadess3-hub/inst377-FINALproject-Fall2026#readme",
+  "bugs": {
+    "url": "https://github.com/stadess3-hub/inst377-FINALproject-Fall2026/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/stadess3-hub/inst377-FINALproject-Fall2026.git"
+  },
+  "license": "ISC",
+  "author": "Surafeal Tadesse , Feven Meshesha",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.1",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0"
+  }
+}

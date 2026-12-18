@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CatMatch - Quiz</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="quiz.js" defer></script>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <h1>CatMatch</h1>
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="quiz.html">Quiz</a></li>
+            <li><a href="favorites.html">Favorites</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="help.html">Help</a></li>
+        </ul>
+    </nav>
+
+    <main class="container">
+
+        <h1>Find Your Perfect Cat</h1>
+        <p>Answer the questions below to find cat breeds
+           that may fit your lifestyle.</p>
+
+        <form id="quiz-form">
+
+            <h3>1. Do you have cat allergies?</h3>
+            <select id="allergies" required>
+                <option value="">Select an answer</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+                <option value="unsure">Not sure</option>
+            </select>
+
+            <h3>2. What energy level do you prefer?</h3>
+            <select id="energy" required>
+                <option value="">Select an answer</option>
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+            </select>
+
+            <h3>3. How affectionate should your cat be?</h3>
+            <select id="affection" required>
+                <option value="">Select an answer</option>
+                <option value="low">Independent</option>
+                <option value="medium">Somewhat affectionate</option>
+                <option value="high">Very affectionate</option>
+            </select>
+
+            <h3>4. Do you have children?</h3>
+            <select id="children" required>
+                <option value="">Select an answer</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+            </select>
+
+            <h3>5. How much grooming are you comfortable with?</h3>
+            <select id="grooming" required>
+                <option value="">Select an answer</option>
+                <option value="low">Low maintenance</option>
+                <option value="medium">Moderate maintenance</option>
+                <option value="high">Any amount</option>
+            </select>
+
+            <br><br>
+
+            <button type="submit" class="button">
+                Find My Matches
+            </button>
+
+        </form>
+
+    </main>
+
+    <footer class="footer">
+        <p>CatMatch | INST377 Final Project</p>
+    </footer>
+
+</body>
+</html>
