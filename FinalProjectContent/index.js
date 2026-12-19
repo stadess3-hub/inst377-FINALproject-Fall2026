@@ -29,7 +29,7 @@ app.get([
 const catApi = createCatApi(process.env.CAT_API_KEY);
 
 app.get("/", (req, res) => {
-    res.send("CatMatch backend is working!");
+    res.sendFile("index.html", { root: __dirname });
 });
 
 app.get("/api/health", (req, res) => {
@@ -69,82 +69,86 @@ app.get("/api/images", async (req, res) => {
     await sendCatData(res, "/images/search?" + params.toString());
 });
 
-// Each request uses the user's verified Supabase access token.
-// Row Level Security also enforces ownership in the database.
-async function requireUser(req, res, next) {
-    const auth = req.get("Authorization") || "";
-    const match = auth.match(/^Bearer (\S+)$/i);
-    if (!match) return res.status(401).json({ error: "Sign in to use favorites." });
-    if (!process.env.SUPABASE_URL || !process.env.SUPABASE_PUBLISHABLE_KEY) {
-        return res.status(503).json({ error: "Database configuration is missing." });
+// Connect to Supabase
+const supabase = createClient(
+    process.env.SUPABASE_URL,
+    process.env.SUPABASE_SECRET_KEY
+);
+
+// Retrieve saved favorites
+app.get("/api/favorites", async (req, res) => {
+
+    const { data, error } = await supabase
+        .from("shared_favorites")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        return res.status(500).json({
+            error: "Could not load favorites."
+        });
     }
-    try {
-        const token = match[1];
-        const supabase = createClient(
-            process.env.SUPABASE_URL,
-            process.env.SUPABASE_PUBLISHABLE_KEY,
-            {
-                global: { headers: { Authorization: "Bearer " + token } },
-                auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
-            }
-        );
-        const { data, error } = await supabase.auth.getUser(token);
-        if (error || !data.user) return res.status(401).json({ error: "Invalid or expired session." });
-        req.supabase = supabase;
-        req.user = data.user;
-        next();
-    } catch {
-        res.status(503).json({ error: "Unable to verify your session." });
+
+    res.json(data);
+});
+
+// Save a favorite
+app.post("/api/favorites", async (req, res) => {
+
+    const favorite = validateFavorite(req.body);
+
+    if (!favorite) {
+        return res.status(400).json({
+            error: "Invalid favorite information."
+        });
     }
+
+    const { data, error } = await supabase
+        .from("shared_favorites")
+        .insert(favorite)
+        .select()
+        .single();
+
+    if (error && error.code === "23505") {
+        return res.status(409).json({
+            error: "This breed is already saved."
+        });
+    }
+
+    if (error) {
+        return res.status(500).json({
+            error: "Could not save favorite."
+        });
+    }
+
+    res.status(201).json(data);
+});
+
+// Remove a favorite
+app.delete("/api/favorites/:breedId", async (req, res) => {
+
+    if (!validBreedId(req.params.breedId)) {
+        return res.status(400).json({
+            error: "Invalid breed ID."
+        });
+    }
+
+    const { error } = await supabase
+        .from("shared_favorites")
+        .delete()
+        .eq("breed_id", req.params.breedId);
+
+    if (error) {
+    console.log("Supabase error:", error.code, error.message);
+
+    return res.status(500).json({
+        error: "Could not load favorites."
+    });
 }
 
-app.get("/api/favorites", requireUser, async (req, res) => {
-    try {
-        const { data, error } = await req.supabase.from("favorites")
-            .select("breed_id, breed_name, image_url, created_at")
-            .eq("user_id", req.user.id)
-            .order("created_at", { ascending: false });
-        if (error) throw error;
-        res.json(data);
-    } catch {
-        res.status(500).json({ error: "Could not load favorites." });
-    }
-});
-
-app.post("/api/favorites", requireUser, async (req, res) => {
-    const favorite = validateFavorite(req.body);
-    if (!favorite) return res.status(400).json({ error: "Provide a valid breed_id, breed_name and optional HTTPS image_url." });
-    try {
-        const { data, error } = await req.supabase.from("favorites")
-            .insert({ ...favorite, user_id: req.user.id })
-            .select("breed_id, breed_name, image_url, created_at")
-            .single();
-        if (error && error.code === "23505") {
-            return res.status(409).json({ error: "This breed is already saved." });
-        }
-        if (error) throw error;
-        res.status(201).json(data);
-    } catch {
-        res.status(500).json({ error: "Could not save favorite." });
-    }
-});
-
-app.delete("/api/favorites/:breedId", requireUser, async (req, res) => {
-    if (!validBreedId(req.params.breedId)) {
-        return res.status(400).json({ error: "Invalid breed ID." });
-    }
-    try {
-        const { data, error } = await req.supabase.from("favorites")
-            .delete()
-            .eq("user_id", req.user.id)
-            .eq("breed_id", req.params.breedId)
-            .select("breed_id");
-        if (error) throw error;
-        if (!data.length) return res.status(404).json({ error: "Favorite not found." });
-        res.json({ message: "Favorite removed." });
-    } catch {
-        res.status(500).json({ error: "Could not remove favorite." });
-    }
+    res.json({
+        message: "Favorite removed."
+    });
 });
 
 // Keep the app importable for tests and Vercel.
