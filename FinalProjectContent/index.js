@@ -36,7 +36,7 @@ app.get("/api/health", (req, res) => {
     res.json({ status: "ok" });
 });
 
-// Cat API key stays on the server. The browser only calls our API.
+
 async function sendCatData(res, path) {
     try {
         res.json(await catApi(path));
@@ -69,13 +69,13 @@ app.get("/api/images", async (req, res) => {
     await sendCatData(res, "/images/search?" + params.toString());
 });
 
-// Connect to Supabase
+
 const supabase = createClient(
     process.env.SUPABASE_URL,
     process.env.SUPABASE_SECRET_KEY
 );
 
-// Retrieve saved favorites
+
 app.get("/api/favorites", async (req, res) => {
 
     const { data, error } = await supabase
@@ -92,7 +92,7 @@ app.get("/api/favorites", async (req, res) => {
     res.json(data);
 });
 
-// Save a favorite
+
 app.post("/api/favorites", async (req, res) => {
 
     const favorite = validateFavorite(req.body);
@@ -124,7 +124,7 @@ app.post("/api/favorites", async (req, res) => {
     res.status(201).json(data);
 });
 
-// Remove a favorite
+
 app.delete("/api/favorites/:breedId", async (req, res) => {
 
     if (!validBreedId(req.params.breedId)) {
@@ -151,7 +151,7 @@ app.delete("/api/favorites/:breedId", async (req, res) => {
     });
 });
 
-// Keep the app importable for tests and Vercel.
+
 if (require.main === module && !process.env.VERCEL) {
     app.listen(PORT, () => console.log("Server running on http://localhost:" + PORT));
 }
