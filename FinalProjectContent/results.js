@@ -14,7 +14,7 @@ function calculateScore(breed) {
     const temperament = (breed.temperament || "").toLowerCase();
     const breedGroup = (breed.breed_group || "").toLowerCase();
 
-    // Energy preference
+
     if (quizAnswers.energy === "low" &&
         /calm|quiet|relaxed|gentle/.test(temperament)) {
         score++;
@@ -30,7 +30,7 @@ function calculateScore(breed) {
         score++;
     }
 
-    // Affection preference
+
     if (quizAnswers.affection === "low" &&
         temperament.includes("independent")) {
         score++;
@@ -46,13 +46,13 @@ function calculateScore(breed) {
         score++;
     }
 
-    // Children preference, if the API provides this information
+
     if (quizAnswers.children === "yes" &&
         breed.child_friendly >= 4) {
         score++;
     }
 
-    // Grooming preference
+
     if (quizAnswers.grooming === "low" &&
         breedGroup.includes("short-haired")) {
         score++;
@@ -67,7 +67,7 @@ function calculateScore(breed) {
 }
 
 
-// Retrieve cat breeds
+
 async function loadResults() {
 
     if (!quizAnswers) {
@@ -100,7 +100,8 @@ async function loadResults() {
 
         resultsMessage.textContent = "";
 
-        topMatches.forEach(displayBreed);
+       topMatches.forEach(displayBreed);
+        displayChart(topMatches);
 
     } catch (error) {
 
@@ -111,7 +112,7 @@ async function loadResults() {
 }
 
 
-// Display each recommended breed
+
 function displayBreed(breed) {
 
     const card = document.createElement("div");
@@ -164,7 +165,7 @@ function displayBreed(breed) {
 }
 
 
-// Save a breed to our database
+
 async function saveFavorite(breed) {
 
     const favorite = {
@@ -184,18 +185,49 @@ async function saveFavorite(breed) {
         });
 
         if (response.status === 409) {
-            alert("This breed is already saved!");
+            Swal.fire("Already Saved", "This breed is already saved!", "info");
         } else if (response.ok) {
-            alert("Favorite saved successfully!");
+            Swal.fire("Success", "Favorite saved successfully!", "success");
         } else {
-            alert("Unable to save favorite.");
+            Swal.fire("Error", "Unable to save favorite.", "error");
         }
 
     } catch (error) {
 
-        alert("Something went wrong.");
+        Swal.fire("Error", "Something went wrong.", "error");
 
     }
 }
 
+function displayChart(breeds) {
+
+    if (typeof Chart === "undefined" || breeds.length === 0) {
+        return;
+    }
+
+    document.getElementById("chart-container").hidden = false;
+
+    new Chart(document.getElementById("match-chart"), {
+        type: "bar",
+        data: {
+            labels: breeds.map(breed => breed.name),
+            datasets: [{
+                label: "Match Points",
+                data: breeds.map(breed => calculateScore(breed)),
+                backgroundColor: "#52796F"
+            }]
+        },
+        options: {
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    suggestedMax: 4,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
+}
 loadResults();

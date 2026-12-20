@@ -22,6 +22,7 @@ app.get([
     "/quiz.js",
     "/results.js",
     "/favorites.js"
+    
 ], (req, res) => {
     res.sendFile(req.path.substring(1), { root: __dirname });
 });

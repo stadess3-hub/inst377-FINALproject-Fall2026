@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <title>CatMatch - Results</title>
     <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.26.28/dist/sweetalert2.all.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
     <script src="results.js" defer></script>
 </head>
 
@@ -30,6 +32,11 @@
 
         <p id="results-message"></p>
 
+        <div id="chart-container" hidden>
+             <h2>Compare Your Cat Matches</h2>
+            <canvas id="match-chart"></canvas>
+        </div>
+        
         <div id="results-container" class="breed-grid"></div>
 
         <a href="quiz.html" class="button">Retake Quiz</a>
