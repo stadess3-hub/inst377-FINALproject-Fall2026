@@ -1,0 +1,26 @@
+
+{
+    "version": 2,
+    "builds": [
+        {
+            "src": "index.js",
+            "use": "@vercel/node",
+            "config": {
+                "includeFiles": [
+                    "*.html",
+                    "style.css",
+                    "home.js",
+                    "quiz.js",
+                    "results.js",
+                    "favorites.js"
+                ]
+            }
+        }
+    ],
+    "routes": [
+        {
+            "src": "/(.*)",
+            "dest": "/index.js"
+        }
+    ]
+}
