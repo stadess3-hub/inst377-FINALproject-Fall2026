@@ -43,7 +43,7 @@ Google Chrome, Safari, Firefox, and Microsoft Edge.
 
 GitHub: https://github.com/stadess3-hub/inst377-FINALproject-Fall2026
 
-Vercel: Add deployment link here
+Vercel: https://inst377-finalproject-fall2026.vercel.app/ 
 
 [Developer Manual](#developer-manual)
 
